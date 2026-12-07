@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>行驶风险预警 · 回放分析台</title>
+<script>const REPORT = {
+ "meta": {
+  "src": "samples/kitti.mp4",
+  "dst": "samples/kitti_annotated.mp4",
+  "backend": "ultralytics-yolov8n",
+  "fps": 30.0,
+  "width": 1226,
+  "height": 370,
+  "frames": 498,
+  "duration": 16.6
+ },
+ "levels": {
+  "LOW": 4,
+  "ATTENTION": 27,
+  "CAUTION": 177,
+  "DANGER": 290
+ },
+ "events": [
+  {
+   "frame": 5,
+   "t": 0.17,
+   "level": "CAUTION",
+   "label": "vehicle",
+   "ttc": 0.9,
+   "risk": 0.682,
+   "box": [
+    412.9,
+    182.6,
+    481.2,
+    237.0
+   ],
+   "zone": "forward"
+  },
+  {
+   "frame": 55,
+   "t": 1.83,
+   "level": "DANGER",
+   "label": "vehicle",
+   "ttc": 1.28,
+   "risk": 0.853,
+   "box": [
+    467.9,
+    177.2,
+    515.7,
+    211.7
+   ],
+   "zone": "forward"
+  },
+  {
+   "frame": 147,
+   "t": 4.9,
+   "level": "DANGER",
+   "label": "vehicle",
+   "ttc": 1.28,
+   "risk": 0.853,
+   "box": [
+    403.9,
+    171.9,
+    470.2,
+    221.3
+   ],
+   "zone": "forward"
+  },
+  {
+   "frame": 194,
+   "t": 6.47,
+   "level": "DANGER",
+   "label": "vehicle",
+   "ttc": 0.7,
+   "risk": 0.858,
+   "box": [
+    357.5,
+    184.9,
+    419.6,
+    215.7
+   ],
+   "zone": "forward"
+  },
+  {
+   "frame": 326,
+   "t": 10.87,
+   "level": "DANGER",
+   "label": "vehicle",
+   "ttc": 0.53,
+   "risk": 0.869,
+   "box": [
+    767.3,
+    158.4,
+    822.1,
+    204.5
+   ],
+   "zone": "forward"
+  },
+  {
+   "frame": 408,
+   "t": 13.6,
+   "level": "CAUTION",
+   "label": "vehicle",
+   "ttc": 0.53,
+   "risk": 0.66,
+   "box": [
+    814.1,
+    176.2,
+    845.8,
+    200.8
+   ],
+   "zone": "forward"
+  },
+  {
+   "frame": 489,
+   "t": 16.3,
+   "level": "CAUTION",
+   "label": "vehicle",
+   "ttc": 1.52,
+   "risk": 0.653,
+   "box": [
+    471.8,
+    155.7,
+    541.0,
+    221.1
+   ],
+   "zone": "forward"
+  }
+ ],
+ "top_danger": {
+  "label": "vehicle",
+  "risk": 1.0,
+  "ttc": 0.58,
+  "t": 0.33,
+  "frame": 10,
+  "level": "DANGER"
+ },
+ "timeline": [
+  {
+   "f": 0,
+   "t": 0.0,
+   "risk": 0.096,
+   "level": "LOW",
+   "n": 4
+  },
+  {
+   "f": 30,
+   "t": 1.0,
+   "risk": 0.873,
+   "level": "DANGER",
+   "n": 2
+  },
+  {
+   "f": 60,
+   "t": 2.0,
+   "risk": 0.897,
+   "level": "DANGER",
+   "n": 4
+  },
+  {
+   "f": 90,
+   "t": 3.0,
+   "risk": 0.835,
+   "level": "CAUTION",
+   "n": 4
+  },
+  {
+   "f": 120,
+   "t": 4.0,
+   "risk": 0.949,
+   "level": "DANGER",
+   "n": 6
+  },
+  {
+   "f": 150,
+   "t": 5.0,
+   "risk": 0.756,
+   "level": "CAUTION",
+   "n": 9
+  },
+  {
+   "f": 180,
+   "t": 6.0,
+   "risk": 0.886,
+   "level": "DANGER",
+   "n": 9
+  },
+  {
+   "f": 210,
+   "t": 7.0,
+   "risk": 0.816,
+   "level": "CAUTION",
+   "n": 9
+  },
+  {
+   "f": 240,
+   "t": 8.0,
+   "risk": 0.902,
+   "level": "DANGER",
+   "n": 11
+  },
+  {
+   "f": 270,
+   "t": 9.0,
+   "risk": 0.935,
+   "level": "DANGER",
+   "n": 7
+  },
+  {
+   "f": 300,
+   "t": 10.0,
+   "risk": 0.902,
+   "level": "DANGER",
+   "n": 5
+  },
+  {
+   "f": 330,
+   "t": 11.0,
+   "risk": 0.966,
+   "level": "DANGER",
+   "n": 7
+  },
+  {
+   "f": 360,
+   "t": 12.0,
+   "risk": 0.984,
+   "level": "DANGER",
+   "n": 7
+  },
+  {
+   "f": 390,
+   "t": 13.0,
+   "risk": 0.794,
+   "level": "CAUTION",
+   "n": 7
+  },
+  {
+   "f": 420,
+   "t": 14.0,
+   "risk": 0.665,
+   "level": "CAUTION",
+   "n": 6
+  },
+  {
+   "f": 450,
+   "t": 15.0,
+   "risk": 0.628,
+   "level": "ATTENTION",
+   "n": 6
+  },
+  {
+   "f": 480,
+   "t": 16.0,
+   "risk": 0.674,
+   "level": "CAUTION",
+   "n": 5
+  }
+ ],
+ "elapsed_s": 24.43
+};</script>
+<style>
+  :root { --bg:#14161b; --card:#1e2128; --line:#2d313b; --fg:#d7dbe2; --dim:#8b92a0;
+          --low:#3cc83c; --attn:#00dceb; --cau:#ff8c00; --dgr:#ff3b30; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--fg); font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif; }
+  header { padding:14px 20px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:19px; color:#fff; font-weight:600; }
+  header .sub { color:var(--dim); font-size:13px; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:16px; padding:16px 20px; align-items:start; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .card h2 { font-size:14px; color:#fff; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+  .card h2::before { content:""; width:4px; height:14px; border-radius:2px; background:var(--attn); display:inline-block; }
+  /* 中部视频 */
+  #vwrap video { width:100%; max-height:66vh; background:#000; border-radius:6px; display:block; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; font-size:12px; color:var(--dim); }
+  .chips b { font-weight:600; }
+  .chip { padding:3px 9px; border-radius:20px; border:1px solid var(--line); }
+  /* 右侧 */
+  #right { display:flex; flex-direction:column; gap:14px; }
+  #imgcard .row { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 4px; align-items:center; }
+  #imgcard .row button, #imgcard .row a { background:#2a2e38; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-size:12px; cursor:pointer; text-decoration:none; }
+  #imgcard .row button:hover, #imgcard .row a:hover { border-color:var(--attn); }
+  .preset { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 10px; }
+  .preset button { background:none; border:1px solid var(--line); border-radius:8px; padding:4px; cursor:pointer; overflow:hidden; }
+  .preset button img { width:110px; height:34px; object-fit:cover; display:block; border-radius:4px; }
+  .preset button span { display:block; font-size:11px; color:var(--dim); text-align:center; margin-top:2px; }
+  .preset button:hover { border-color:var(--attn); }
+  #imgPreview { width:100%; max-height:210px; object-fit:contain; background:#000; border-radius:6px; display:none; }
+  #imgPreview.show { display:block; }
+  .hint { font-size:11px; color:var(--dim); margin-top:6px; line-height:1.6; }
+  /* 风险-时间图 */
+  #chart { width:100%; height:300px; display:block; cursor:crosshair; touch-action:none; }
+  #live { margin-top:8px; display:flex; gap:16px; align-items:center; font-size:13px; flex-wrap:wrap; }
+  #live span b { font-size:15px; }
+  .lvl { padding:1px 8px; border-radius:4px; font-weight:700; }
+  .lvl.LOW { color:#9ce79c; background:#1c361c; }
+  .lvl.ATTENTION { color:#00dceb; background:#103138; }
+  .lvl.CAUTION { color:#ffb84d; background:#3a2a12; }
+  .lvl.DANGER { color:#ff8a82; background:#3a1412; }
+  .evlist { margin-top:10px; max-height:150px; overflow:auto; font-size:12px; color:var(--dim); }
+  .evlist .ev { display:flex; gap:8px; align-items:center; padding:3px 6px; border-radius:4px; cursor:pointer; }
+  .evlist .ev:hover { background:#262a33; }
+  .evlist .dot { width:8px; height:8px; border-radius:50%; flex:none; }
+  #events-info { margin-top:8px; font-size:12px; color:var(--dim); line-height:1.7; }
+  footer { padding:10px 20px 18px; color:var(--dim); font-size:12px; }
+  @media (max-width:920px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🚗 行驶风险预警 · 回放分析台</h1>
+  <span class="sub" id="hdrMeta"></span>
+</header>
+<main>
+  <div class="card" id="vwrap">
+    <video id="v" controls preload="metadata" src="samples/kitti_annotated.mp4"></video>
+    <div class="chips" id="chips"></div>
+    <div class="hint" id="vneed"></div>
+  </div>
+  <div id="right">
+    <div class="card" id="imgcard">
+      <h2>图片选择</h2>
+      <div class="row">
+        <button id="vfileBtn">📁 导入视频</button>
+        <input type="file" id="vfile" accept="video/*" hidden>
+        <button id="fileBtn">🖼 选择图片…</button>
+        <button id="grabBtn">📷 当前帧截图</button>
+        <input type="file" id="file" accept="image/*" hidden>
+        <a id="dlLink" hidden download="frame.png">💾 保存截图</a>
+      </div>
+      <div class="preset" id="preset"></div>
+      <img id="imgPreview" alt="选中的图片">
+      <div class="hint">「导入视频」用本地视频替换中部播放内容（与风险报告同名时才显示曲线）；预设帧可定位到对应时刻；「当前帧截图」把当前画面保存为 PNG。</div>
+    </div>
+    <div class="card" id="chartcard">
+      <h2>风险-时间曲线 <span style="font-size:11px;color:var(--dim);font-weight:400">点击 / 拖动可定位视频</span></h2>
+      <canvas id="chart"></canvas>
+      <div id="live">
+        <span>⏱ <b id="lt">--</b></span>
+        <span>风险 <b id="lr">--</b></span>
+        <span class="lvl" id="ll">--</span>
+      </div>
+      <div id="events-info"></div>
+      <div class="evlist" id="evlist"></div>
+    </div>
+  </div>
+</main>
+<footer>离线网页版：双击打开即可使用，无需服务器。数据来源 samples/kitti_annotated_report.json · 检测后端 YOLOv8n · 可导入本地视频回放（有同名报告才显示曲线）。</footer>
+<script>
+(function () {
+  var R = REPORT, tl = R.timeline || [], ev = R.events || [], meta = R.meta || {};
+  var DUR = meta.duration || 0, FPS = meta.fps || 30;
+  var COL = { LOW: "#3cc83c", ATTENTION: "#00dceb", CAUTION: "#ff8c00", DANGER: "#ff3b30" };
+  var TH = { ATTENTION: 0.45, CAUTION: 0.65, DANGER: 0.85 };
+  var video = document.getElementById("v");
+  var reportName = String(meta.dst || "").split("/").pop() || "";
+  var reportActive = true, CUR = DUR, objectUrl = null;
+
+  function levelOf(r) { return r >= TH.DANGER ? "DANGER" : r >= TH.CAUTION ? "CAUTION" : r >= TH.ATTENTION ? "ATTENTION" : "LOW"; }
+  function riskAt(t) {
+    if (!tl.length) return 0;
+    if (t <= tl[0].t) return tl[0].risk;
+    if (t >= tl[tl.length - 1].t) return tl[tl.length - 1].risk;
+    for (var i = 0; i < tl.length - 1; i++) {
+      if (t <= tl[i + 1].t) {
+        var a = tl[i], b = tl[i + 1];
+        return a.risk + (b.risk - a.risk) * (t - a.t) / (b.t - a.t);
+      }
+    }
+    return tl[tl.length - 1].risk;
+  }
+  function fmtT(t) { return t.toFixed(2) + "s"; }
+
+  document.getElementById("hdrMeta").textContent =
+    (meta.src || "") + " · " + (meta.width || 0) + "x" + (meta.height || 0) + " · " +
+    (meta.frames || 0) + "帧 / " + (meta.duration || 0).toFixed(1) + "s · 后端 " + (meta.backend || "?");
+  var chips = document.getElementById("chips");
+  ["LOW", "ATTENTION", "CAUTION", "DANGER"].forEach(function (k) {
+    var n = (R.levels || {})[k] || 0;
+    var d = document.createElement("span");
+    d.className = "chip";
+    d.innerHTML = '<b style="color:' + COL[k] + '">' + k + "</b> " + n + "帧";
+    chips.appendChild(d);
+  });
+  if (R.top_danger) {
+    var td = R.top_danger;
+    var c = document.createElement("span");
+    c.className = "chip";
+    c.innerHTML = "最高风险 " + td.label + " 风险" + td.risk.toFixed(2) + " TTC " +
+      (td.ttc == null ? "-" : td.ttc.toFixed(2) + "s") + " @" + td.t.toFixed(2) + "s";
+    chips.appendChild(c);
+  }
+
+  // ---------- 图片选择 ----------
+  var imgP = document.getElementById("imgPreview");
+  var fileEl = document.getElementById("file"), dlLink = document.getElementById("dlLink");
+  document.getElementById("fileBtn").onclick = function () { fileEl.click(); };
+  fileEl.onchange = function () {
+    var f = fileEl.files && fileEl.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () { showImg(rd.result, f.name, true); };
+    rd.readAsDataURL(f);
+  };
+  var vfileEl = document.getElementById("vfile");
+  document.getElementById("vfileBtn").onclick = function () { vfileEl.click(); };
+  vfileEl.onchange = function () {
+    var f = vfileEl.files && vfileEl.files[0];
+    if (!f) return;
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = URL.createObjectURL(f);
+    reportActive = (f.name === reportName);
+    document.getElementById("hdrMeta").textContent = "导入视频: " + f.name + " · " +
+      (f.size / 1048576).toFixed(1) + " MB" + (reportActive ? " · 匹配内置风险报告" : " · 无风险报告");
+    document.getElementById("vneed").textContent = reportActive ? "" :
+      "当前视频无对应风险报告，风险-时间曲线不可用。可导入 kitti_annotated.mp4，或用 main.py 生成该视频的 _annotated_report.json。";
+    video.src = objectUrl; video.load();
+    video.addEventListener("loadedmetadata", function () {
+      CUR = video.duration || DUR;
+      if (!reportActive) { document.getElementById("evlist").innerHTML = ""; document.getElementById("events-info").textContent = "无风险报告数据。"; }
+      redraw();
+    }, { once: true });
+    video.play().catch(function () {});
+  };
+  function showImg(src, name, showDl) {
+    imgP.src = src; imgP.classList.add("show");
+    dlLink.href = src; dlLink.download = (name || "image").replace(/[\\/:*?"<>|]/g, "_") + ".png";
+    dlLink.hidden = !showDl;
+  }
+  var presets = [
+    { f: 15, name: "kitti_frame_15.png" },
+    { f: 150, name: "kitti_frame_150.png" },
+    { f: 326, name: "kitti_frame_326.png" },
+    { f: 489, name: "kitti_frame_489.png" }
+  ];
+  var presetEl = document.getElementById("preset");
+  presets.forEach(function (p) {
+    var b = document.createElement("button");
+    b.innerHTML = '<img src="samples/' + p.name + '" alt="帧' + p.f + '" loading="lazy"><span>帧' + p.f +
+      " t=" + (p.f / FPS).toFixed(1) + "s</span>";
+    b.onclick = function () {
+      showImg("samples/" + p.name, "kitti_frame_" + p.f, false);
+      video.currentTime = p.f / FPS; video.pause();
+      redraw();
+    };
+    presetEl.appendChild(b);
+  });
+  document.getElementById("grabBtn").onclick = function () {
+    if (!video.videoWidth) { alert("请等待视频加载完成后再截图。"); return; }
+    var c = document.createElement("canvas");
+    c.width = video.videoWidth; c.height = video.videoHeight;
+    c.getContext("2d").drawImage(video, 0, 0);
+    showImg(c.toDataURL("image/png"), "frame_" + video.currentTime.toFixed(2) + "s", true);
+  };
+
+  // ---------- 风险-时间图 ----------
+  var canvas = document.getElementById("chart"), ctx = canvas.getContext("2d");
+  var W = 0, H = 300, ML = 40, MR = 14, MT = 14, MB = 26, plotW = 0, plotH = 0, cursorX = null;
+  function resize() {
+    var rect = canvas.parentElement.getBoundingClientRect();
+    W = rect.width - 2;
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    plotW = W - ML - MR; plotH = H - MT - MB;
+  }
+  function xOf(t) { return ML + (t / (CUR || 1)) * plotW; }
+  function yOf(r) { return MT + (1 - r) * plotH; }
+  function drawBands() {
+    var bands = [[0, 0.45, COL.LOW], [0.45, 0.65, COL.ATTENTION], [0.65, 0.85, COL.CAUTION], [0.85, 1, COL.DANGER]];
+    bands.forEach(function (b) {
+      var y1 = yOf(b[0]), y2 = yOf(b[1]);
+      ctx.fillStyle = b[2] + "1a";
+      ctx.fillRect(ML, y1, plotW, y2 - y1);
+    });
+    ctx.strokeStyle = "#3a3f4a"; ctx.setLineDash([4, 4]);
+    Object.keys(TH).forEach(function (k) {
+      var y = yOf(TH[k]);
+      ctx.beginPath(); ctx.moveTo(ML, y); ctx.lineTo(W - MR, y); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
+  function drawAxes() {
+    ctx.strokeStyle = "#4a505d"; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.moveTo(ML, MT); ctx.lineTo(ML, H - MB); ctx.lineTo(W - MR, H - MB); ctx.stroke();
+    ctx.fillStyle = "#8b92a0"; ctx.font = "11px 'Microsoft YaHei UI',sans-serif"; ctx.textAlign = "center";
+    for (var t = 0; t <= CUR + 0.001; t += 2) {
+      ctx.fillText(Math.min(t, CUR).toFixed(0) + "s", xOf(Math.min(t, CUR)), H - MB + 14);
+    }
+    ctx.textAlign = "right";
+    for (var r = 0; r <= 1.001; r += 0.25) {
+      ctx.fillText(r.toFixed(2), ML - 6, yOf(r) + 4);
+    }
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#6c7382"; ctx.font = "10px 'Microsoft YaHei UI',sans-serif";
+    ctx.fillText("0.45", ML + 4, yOf(0.45) - 3);
+    ctx.fillText("0.65", ML + 4, yOf(0.65) - 3);
+    ctx.fillText("0.85", ML + 4, yOf(0.85) - 3);
+  }
+  function drawRiskLine() {
+    if (tl.length < 1) return;
+    for (var j = 0; j < tl.length - 1; j++) {
+      var a = tl[j], b = tl[j + 1];
+      var lvl = levelOf(Math.max(a.risk, b.risk));
+      ctx.strokeStyle = COL[lvl]; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(xOf(a.t), yOf(a.risk));
+      ctx.lineTo(xOf(b.t), yOf(b.risk));
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#e8ecf3"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    tl.forEach(function (p, i) { i ? ctx.lineTo(xOf(p.t), yOf(p.risk)) : ctx.moveTo(xOf(p.t), yOf(p.risk)); });
+    ctx.stroke();
+    tl.forEach(function (p) {
+      ctx.fillStyle = COL[levelOf(p.risk)];
+      ctx.beginPath(); ctx.arc(xOf(p.t), yOf(p.risk), 2.4, 0, 6.2832); ctx.fill();
+    });
+  }
+  function drawEvents() {
+    ev.forEach(function (e) {
+      var x = xOf(e.t), y = yOf(e.risk);
+      ctx.strokeStyle = COL[e.level] + "88"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(x, MT); ctx.lineTo(x, H - MB); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = COL[e.level];
+      ctx.beginPath(); ctx.moveTo(x, MT); ctx.lineTo(x - 4, MT + 6); ctx.lineTo(x + 4, MT + 6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "#b9bfca"; ctx.font = "10px 'Microsoft YaHei UI',sans-serif";
+      var label = e.level + " " + e.t.toFixed(1) + "s";
+      ctx.textAlign = "left";
+      var lx = x + 6;
+      if (lx + ctx.measureText(label).width > W - MR) lx = x - 6 - ctx.measureText(label).width;
+      ctx.fillText(label, lx, MT + 14);
+    });
+  }
+  function drawCursor() {
+    if (cursorX == null) return;
+    var x = xOf(cursorX);
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x, MT); ctx.lineTo(x, H - MB); ctx.stroke();
+    var r = riskAt(cursorX), lvl = levelOf(r);
+    var msg = "t=" + fmtT(cursorX) + " · 风险 " + r.toFixed(2) + " · " + lvl;
+    ctx.font = "11px 'Microsoft YaHei UI',sans-serif";
+    var tw = ctx.measureText(msg).width;
+    var bx = x + 8, by = MT + 20;
+    if (bx + tw > W - MR) bx = x - tw - 8;
+    ctx.fillStyle = COL[lvl]; ctx.fillRect(bx - 4, by - 13, tw + 8, 17);
+    ctx.fillStyle = "#101216"; ctx.textAlign = "left";
+    ctx.fillText(msg, bx, by);
+  }
+  function redraw() {
+    if (!W) resize();
+    ctx.clearRect(0, 0, W, H);
+    drawBands(); drawAxes();
+    if (reportActive) {
+      drawEvents(); drawRiskLine();
+      if (video && isFinite(video.currentTime) && video.duration) {
+        cursorX = Math.min(Math.max(video.currentTime, 0), CUR || video.duration);
+        drawCursor();
+      }
+    } else {
+      ctx.fillStyle = "#6c7382"; ctx.textAlign = "center"; ctx.font = "13px 'Microsoft YaHei UI',sans-serif";
+      ctx.fillText("导入的视频暂无风险报告数据", ML + plotW / 2, MT + plotH / 2 - 8);
+      ctx.fillText("点击/拖动该区域不会定位视频", ML + plotW / 2, MT + plotH / 2 + 12);
+      cursorX = null;
+    }
+    var t = cursorX == null ? 0 : cursorX;
+    var now = video && isFinite(video.currentTime) ? video.currentTime : 0;
+    document.getElementById("lt").textContent = reportActive ? fmtT(t) : fmtT(now);
+    document.getElementById("lr").textContent = reportActive ? riskAt(t).toFixed(2) : "--";
+    var ll = document.getElementById("ll");
+    ll.textContent = reportActive ? levelOf(riskAt(t)) : "--";
+    ll.className = reportActive ? ("lvl " + levelOf(riskAt(t))) : "lvl LOW";
+  }
+  window.addEventListener("resize", function () { resize(); redraw(); });
+
+  // 事件列表(可点击定位)
+  var el = document.getElementById("evlist");
+  ev.forEach(function (e) {
+    var d = document.createElement("div");
+    d.className = "ev";
+    d.innerHTML = '<span class="dot" style="background:' + COL[e.level] + '"></span>' +
+      "<span><b>" + e.level + "</b>" + (e.level === "DANGER" ? " ⚠" : "") + " @" + fmtT(e.t) +
+      " · " + e.label + (e.ttc != null ? " · TTC " + e.ttc.toFixed(2) + "s" : "") +
+      " · 风险 " + e.risk.toFixed(2) + " · " + e.zone + "</span>";
+    d.onclick = function () { video.currentTime = e.t; video.pause(); redraw(); };
+    el.appendChild(d);
+  });
+  document.getElementById("events-info").textContent =
+    "预警事件 " + ev.length + " 次" + (R.elapsed_s ? " · 分析耗时 " + R.elapsed_s + "s" : "") +
+    (R.top_danger ? " · 最危险目标 " + R.top_danger.label + " 风险 " + R.top_danger.risk.toFixed(2) +
+      " TTC " + (R.top_danger.ttc == null ? "-" : R.top_danger.ttc.toFixed(2) + "s") : "");
+
+  // 点击/拖动定位视频
+  var dragging = false;
+  function seekFromEvent(e) {
+    if (!reportActive) return;
+    var rect = canvas.getBoundingClientRect();
+    var x = (e.clientX - rect.left);
+    var t = ((x - ML) / plotW) * CUR;
+    t = Math.max(0, Math.min(t, CUR || 0));
+    video.currentTime = t;
+    cursorX = t; redraw();
+  }
+  canvas.addEventListener("pointerdown", function (e) { dragging = true; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} seekFromEvent(e); });
+  canvas.addEventListener("pointermove", function (e) { if (dragging) seekFromEvent(e); });
+  canvas.addEventListener("pointerup", function () { dragging = false; });
+
+  // 播放时跟随
+  var lastT = -1;
+  setInterval(function () {
+    if (video && Math.abs(video.currentTime - lastT) > 0.05) { lastT = video.currentTime; redraw(); }
+  }, 120);
+  video.addEventListener("seeking", redraw);
+  video.addEventListener("play", redraw);
+
+  resize(); redraw();
+  if (video.videoWidth === 0) {
+    document.getElementById("vneed").textContent = "若视频未显示，请确保 risk_web.html 与 samples/kitti_annotated.mp4 在同一目录。";
+  }
+})();
+</script>
+</body>
+</html>

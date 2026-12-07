@@ -1,0 +1,5 @@
+opencv-python>=4.8
+numpy>=1.24
+pillow>=10.0
+# 卸载注释下一行可启用高质量检测后端
+# ultralytics>=8.0

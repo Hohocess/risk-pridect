@@ -1,0 +1,139 @@
+"""基于 IoU 的多目标跟踪：为风险引擎提供目标尺寸/位置的连续变化历史。"""
+import math
+from collections import deque
+
+import numpy as np
+
+from detector import _iou
+from config import TRACKING
+
+
+class Track:
+    __slots__ = ("id", "cls", "box", "conf", "history", "missed", "alive",
+                 "last_t", "risk", "ttc", "slope", "risk_source", "level")
+
+    def __init__(self, tid, det, t):
+        self.id = tid
+        self.cls = det.cls
+        self.box = det.box
+        self.conf = det.conf
+        cw = det.box[2] - det.box[0]
+        ch = det.box[3] - det.box[1]
+        self.history = deque()          # (t, ln_scale, xc, yb)
+        self.history.append((t, math.log(math.sqrt(max(cw, 1) * max(ch, 1))), self._xc(), self._yb()))
+        self.missed = 0
+        self.alive = True
+        self.last_t = t
+        self.risk = 0.0
+        self.ttc = float("inf")
+        self.slope = 0.0
+        self.risk_source = "NONE"
+        self.level = "LOW"
+
+    def _xc(self):
+        return (self.box[0] + self.box[2]) / 2.0
+
+    def _yb(self):
+        return self.box[3]
+
+    def update(self, det, t):
+        s = TRACKING["box_smooth"]
+        nb = tuple(s * det.box[i] + (1 - s) * self.box[i] for i in range(4))
+        self.box = nb
+        self.conf = det.conf
+        self.missed = 0
+        self.last_t = t
+        cw = nb[2] - nb[0]
+        ch = nb[3] - nb[1]
+        self.history.append((t, math.log(math.sqrt(max(cw, 1) * max(ch, 1))), self._xc(), self._yb()))
+        self._prune(t)
+
+    def miss(self, t):
+        self.missed += 1
+        self.last_t = t
+
+    def _prune(self, t):
+        window = TRACKING["window_s"]
+        while len(self.history) > 1 and (t - self.history[0][0]) > window * 3:
+            self.history.popleft()
+
+    @property
+    def stale(self):
+        return self.missed > 0
+
+    def compute_growth(self):
+        """计算 ln(尺寸) 随时间的变化率(每秒)。正=接近, 负=远离。"""
+        self.slope = 0.0
+        hist = list(self.history)
+        if len(hist) < TRACKING["min_history"]:
+            return self.slope
+        ts = np.array([h[0] for h in hist], dtype=float)
+        ys = np.array([h[1] for h in hist], dtype=float)
+        dt = ts[-1] - ts[0]
+        if dt < 0.02:
+            return self.slope
+        n = len(ts)
+        if n < 2:
+            return self.slope
+        A = np.vstack([np.ones(n), ts - ts[-1]]).T
+        coef, *_ = np.linalg.lstsq(A, ys, rcond=None)
+        self.slope = float(coef[1])       # d(ln s)/dt, 单位 1/s
+        return self.slope
+
+    def estimate_ttc(self):
+        """TTC = 1 / (d ln s / dt)，仅在接近时有效；远离/静止时返回 inf。"""
+        self.compute_growth()
+        if self.slope > 0.02:
+            self.ttc = 1.0 / self.slope
+        else:
+            self.ttc = float("inf")
+        return self.ttc
+
+    def __repr__(self):
+        return f"Track#{self.id}({self.cls}, risk={self.risk:.2f}, ttc={self.ttc:.1f})"
+
+
+class Tracker:
+    def __init__(self):
+        self._next_id = 1
+        self.tracks: list[Track] = []
+        self.max_missed = TRACKING["max_missed"]
+
+    def reset(self):
+        self._next_id = 1
+        self.tracks = []
+
+    def update(self, dets, t):
+        """输入检测列表, 输出存活(本帧匹配到)的轨迹列表。"""
+        matched_tracks, used_dets = [], set()
+        # 贪心 IoU 匹配
+        pairs = []
+        for ti, tr in enumerate(self.tracks):
+            if tr.missed > self.max_missed:
+                continue
+            for di, det in enumerate(dets):
+                iou = _iou(tr.box, det.box)
+                if iou >= TRACKING["iou_thresh"]:
+                    pairs.append((iou, ti, di))
+        pairs.sort(key=lambda p: -p[0])
+        tr_used, det_used = set(), set()
+        for iou, ti, di in pairs:
+            if ti in tr_used or di in det_used:
+                continue
+            tr_used.add(ti); det_used.add(di)
+            self.tracks[ti].update(dets[di], t)
+            matched_tracks.append(self.tracks[ti])
+        # 轨迹失配 -> miss
+        for ti, tr in enumerate(self.tracks):
+            if ti not in tr_used:
+                tr.miss(t)
+        # 新检测 -> 新轨迹
+        for di, det in enumerate(dets):
+            if di not in det_used:
+                tr = Track(self._next_id, det, t)
+                self._next_id += 1
+                self.tracks.append(tr)
+                matched_tracks.append(tr)
+        # 清理长时间失配的轨迹
+        self.tracks = [tr for tr in self.tracks if tr.missed <= self.max_missed]
+        return matched_tracks

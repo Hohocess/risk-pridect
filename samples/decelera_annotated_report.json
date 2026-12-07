@@ -1,0 +1,37 @@
+{
+ "meta": {
+  "src": "samples/decelera_landscape_min.mov",
+  "dst": "samples/decelera_annotated.mp4",
+  "backend": "ultralytics-yolov8n",
+  "fps": 32.19512195121951,
+  "width": 1920,
+  "height": 1080,
+  "frames": 11,
+  "duration": 0.34
+ },
+ "levels": {
+  "LOW": 6,
+  "ATTENTION": 5,
+  "CAUTION": 0,
+  "DANGER": 0
+ },
+ "events": [],
+ "top_danger": {
+  "label": "pedestrian",
+  "risk": 0.857,
+  "ttc": null,
+  "t": 0.03,
+  "frame": 1,
+  "level": "DANGER"
+ },
+ "timeline": [
+  {
+   "f": 0,
+   "t": 0.0,
+   "risk": 0.191,
+   "level": "LOW",
+   "n": 2
+  }
+ ],
+ "elapsed_s": 3.75
+}

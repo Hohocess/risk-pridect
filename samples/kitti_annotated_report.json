@@ -1,0 +1,255 @@
+{
+ "meta": {
+  "src": "samples/kitti.mp4",
+  "dst": "samples/kitti_annotated.mp4",
+  "backend": "ultralytics-yolov8n",
+  "fps": 30.0,
+  "width": 1226,
+  "height": 370,
+  "frames": 498,
+  "duration": 16.6
+ },
+ "levels": {
+  "LOW": 4,
+  "ATTENTION": 27,
+  "CAUTION": 177,
+  "DANGER": 290
+ },
+ "events": [
+  {
+   "frame": 5,
+   "t": 0.17,
+   "level": "CAUTION",
+   "label": "vehicle",
+   "ttc": 0.9,
+   "risk": 0.682,
+   "box": [
+    412.9,
+    182.6,
+    481.2,
+    237.0
+   ],
+   "zone": "forward"
+  },
+  {
+   "frame": 55,
+   "t": 1.83,
+   "level": "DANGER",
+   "label": "vehicle",
+   "ttc": 1.28,
+   "risk": 0.853,
+   "box": [
+    467.9,
+    177.2,
+    515.7,
+    211.7
+   ],
+   "zone": "forward"
+  },
+  {
+   "frame": 147,
+   "t": 4.9,
+   "level": "DANGER",
+   "label": "vehicle",
+   "ttc": 1.28,
+   "risk": 0.853,
+   "box": [
+    403.9,
+    171.9,
+    470.2,
+    221.3
+   ],
+   "zone": "forward"
+  },
+  {
+   "frame": 194,
+   "t": 6.47,
+   "level": "DANGER",
+   "label": "vehicle",
+   "ttc": 0.7,
+   "risk": 0.858,
+   "box": [
+    357.5,
+    184.9,
+    419.6,
+    215.7
+   ],
+   "zone": "forward"
+  },
+  {
+   "frame": 326,
+   "t": 10.87,
+   "level": "DANGER",
+   "label": "vehicle",
+   "ttc": 0.53,
+   "risk": 0.869,
+   "box": [
+    767.3,
+    158.4,
+    822.1,
+    204.5
+   ],
+   "zone": "forward"
+  },
+  {
+   "frame": 408,
+   "t": 13.6,
+   "level": "CAUTION",
+   "label": "vehicle",
+   "ttc": 0.53,
+   "risk": 0.66,
+   "box": [
+    814.1,
+    176.2,
+    845.8,
+    200.8
+   ],
+   "zone": "forward"
+  },
+  {
+   "frame": 489,
+   "t": 16.3,
+   "level": "CAUTION",
+   "label": "vehicle",
+   "ttc": 1.52,
+   "risk": 0.653,
+   "box": [
+    471.8,
+    155.7,
+    541.0,
+    221.1
+   ],
+   "zone": "forward"
+  }
+ ],
+ "top_danger": {
+  "label": "vehicle",
+  "risk": 1.0,
+  "ttc": 0.58,
+  "t": 0.33,
+  "frame": 10,
+  "level": "DANGER"
+ },
+ "timeline": [
+  {
+   "f": 0,
+   "t": 0.0,
+   "risk": 0.096,
+   "level": "LOW",
+   "n": 4
+  },
+  {
+   "f": 30,
+   "t": 1.0,
+   "risk": 0.873,
+   "level": "DANGER",
+   "n": 2
+  },
+  {
+   "f": 60,
+   "t": 2.0,
+   "risk": 0.897,
+   "level": "DANGER",
+   "n": 4
+  },
+  {
+   "f": 90,
+   "t": 3.0,
+   "risk": 0.835,
+   "level": "CAUTION",
+   "n": 4
+  },
+  {
+   "f": 120,
+   "t": 4.0,
+   "risk": 0.949,
+   "level": "DANGER",
+   "n": 6
+  },
+  {
+   "f": 150,
+   "t": 5.0,
+   "risk": 0.756,
+   "level": "CAUTION",
+   "n": 9
+  },
+  {
+   "f": 180,
+   "t": 6.0,
+   "risk": 0.886,
+   "level": "DANGER",
+   "n": 9
+  },
+  {
+   "f": 210,
+   "t": 7.0,
+   "risk": 0.816,
+   "level": "CAUTION",
+   "n": 9
+  },
+  {
+   "f": 240,
+   "t": 8.0,
+   "risk": 0.902,
+   "level": "DANGER",
+   "n": 11
+  },
+  {
+   "f": 270,
+   "t": 9.0,
+   "risk": 0.935,
+   "level": "DANGER",
+   "n": 7
+  },
+  {
+   "f": 300,
+   "t": 10.0,
+   "risk": 0.902,
+   "level": "DANGER",
+   "n": 5
+  },
+  {
+   "f": 330,
+   "t": 11.0,
+   "risk": 0.966,
+   "level": "DANGER",
+   "n": 7
+  },
+  {
+   "f": 360,
+   "t": 12.0,
+   "risk": 0.984,
+   "level": "DANGER",
+   "n": 7
+  },
+  {
+   "f": 390,
+   "t": 13.0,
+   "risk": 0.794,
+   "level": "CAUTION",
+   "n": 7
+  },
+  {
+   "f": 420,
+   "t": 14.0,
+   "risk": 0.665,
+   "level": "CAUTION",
+   "n": 6
+  },
+  {
+   "f": 450,
+   "t": 15.0,
+   "risk": 0.628,
+   "level": "ATTENTION",
+   "n": 6
+  },
+  {
+   "f": 480,
+   "t": 16.0,
+   "risk": 0.674,
+   "level": "CAUTION",
+   "n": 5
+  }
+ ],
+ "elapsed_s": 24.43
+}

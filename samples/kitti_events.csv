@@ -1,0 +1,8 @@
+﻿frame,t,level,label,ttc,risk,zone,box
+5,0.17,CAUTION,vehicle,0.9,0.682,forward,"[412.9, 182.6, 481.2, 237.0]"
+55,1.83,DANGER,vehicle,1.28,0.853,forward,"[467.9, 177.2, 515.7, 211.7]"
+147,4.9,DANGER,vehicle,1.28,0.853,forward,"[403.9, 171.9, 470.2, 221.3]"
+194,6.47,DANGER,vehicle,0.7,0.858,forward,"[357.5, 184.9, 419.6, 215.7]"
+326,10.87,DANGER,vehicle,0.53,0.869,forward,"[767.3, 158.4, 822.1, 204.5]"
+408,13.6,CAUTION,vehicle,0.53,0.66,forward,"[814.1, 176.2, 845.8, 200.8]"
+489,16.3,CAUTION,vehicle,1.52,0.653,forward,"[471.8, 155.7, 541.0, 221.1]"

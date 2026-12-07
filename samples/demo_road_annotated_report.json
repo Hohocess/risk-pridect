@@ -1,0 +1,214 @@
+{
+ "meta": {
+  "src": "samples/demo_road.mp4",
+  "dst": "samples/demo_road_annotated.mp4",
+  "backend": "hog+mog",
+  "fps": 30.0,
+  "width": 1280,
+  "height": 720,
+  "frames": 720,
+  "duration": 24.0
+ },
+ "levels": {
+  "LOW": 628,
+  "ATTENTION": 52,
+  "CAUTION": 40,
+  "DANGER": 0
+ },
+ "events": [
+  {
+   "frame": 216,
+   "t": 7.2,
+   "level": "CAUTION",
+   "label": "pedestrian",
+   "ttc": null,
+   "risk": 0.556,
+   "box": [
+    578.8,
+    276.5,
+    715.0,
+    548.2
+   ],
+   "zone": "forward"
+  }
+ ],
+ "top_danger": {
+  "label": "pedestrian",
+  "risk": 0.846,
+  "ttc": null,
+  "t": 7.0,
+  "frame": 210,
+  "level": "DANGER"
+ },
+ "timeline": [
+  {
+   "f": 0,
+   "t": 0.0,
+   "risk": 0.163,
+   "level": "LOW",
+   "n": 1
+  },
+  {
+   "f": 30,
+   "t": 1.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 60,
+   "t": 2.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 90,
+   "t": 3.0,
+   "risk": 0.161,
+   "level": "LOW",
+   "n": 1
+  },
+  {
+   "f": 120,
+   "t": 4.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 150,
+   "t": 5.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 180,
+   "t": 6.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 210,
+   "t": 7.0,
+   "risk": 0.27,
+   "level": "LOW",
+   "n": 1
+  },
+  {
+   "f": 240,
+   "t": 8.0,
+   "risk": 0.561,
+   "level": "CAUTION",
+   "n": 1
+  },
+  {
+   "f": 270,
+   "t": 9.0,
+   "risk": 0.533,
+   "level": "ATTENTION",
+   "n": 1
+  },
+  {
+   "f": 300,
+   "t": 10.0,
+   "risk": 0.13,
+   "level": "LOW",
+   "n": 1
+  },
+  {
+   "f": 330,
+   "t": 11.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 360,
+   "t": 12.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 390,
+   "t": 13.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 420,
+   "t": 14.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 450,
+   "t": 15.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 480,
+   "t": 16.0,
+   "risk": 0.165,
+   "level": "LOW",
+   "n": 1
+  },
+  {
+   "f": 510,
+   "t": 17.0,
+   "risk": 0.009,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 540,
+   "t": 18.0,
+   "risk": 0.009,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 570,
+   "t": 19.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 600,
+   "t": 20.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 630,
+   "t": 21.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 660,
+   "t": 22.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  },
+  {
+   "f": 690,
+   "t": 23.0,
+   "risk": 0.0,
+   "level": "LOW",
+   "n": 0
+  }
+ ],
+ "elapsed_s": 42.26
+}
