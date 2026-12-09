@@ -536,6 +536,10 @@
   .evlist .dot { width:8px; height:8px; border-radius:50%; flex:none; }
   #events-info { margin-top:8px; font-size:12px; color:var(--dim); line-height:1.7; }
   footer { padding:10px 20px 18px; color:var(--dim); font-size:12px; }
+  #aprog { margin:8px 0 2px; }
+  .pbar { height:8px; background:#2a2e37; border-radius:4px; overflow:hidden; }
+  .pbar > i { display:block; height:100%; width:0%; background:linear-gradient(90deg,#00dceb,#3cc83c); transition:width .25s ease; }
+  .ptext { margin-top:5px; font-size:12px; color:var(--dim); }
   @media (max-width:920px) { main { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -549,6 +553,10 @@
     <video id="v" controls preload="metadata" src="samples/kitti_learned_annotated.mp4"></video>
     <div class="chips" id="chips"></div>
     <div class="hint" id="vneed"></div>
+    <div id="aprog" hidden>
+      <div class="pbar"><i id="pfill"></i></div>
+      <div class="ptext" id="ptext"></div>
+    </div>
   </div>
   <div id="right">
     <div class="card" id="imgcard">
@@ -556,6 +564,7 @@
       <div class="row">
         <button id="vfileBtn">📁 导入视频</button>
         <input type="file" id="vfile" accept="video/*" hidden>
+        <button id="analyzeBtn" hidden>⚙ 分析/重标注</button>
         <button id="fileBtn">🖼 选择图片…</button>
         <button id="grabBtn">📷 当前帧截图</button>
         <input type="file" id="file" accept="image/*" hidden>
@@ -578,7 +587,9 @@
     </div>
   </div>
 </main>
-<footer>离线网页版：双击打开即可使用，无需服务器。数据来源 samples/kitti_annotated_report.json · 检测后端 YOLOv8n · 可导入本地视频回放（有同名报告才显示曲线）。</footer>
+<footer>内置演示数据来自 samples/kitti_learned_annotated_report.json。导入任意视频时，页面会把视频上传到本机分析服务（python web_server.py，默认 http://127.0.0.1:8010/），
+    由 YOLOv8n 逐帧检测、跟踪并计算接近风险，完成后自动换成带目标框的标注视频并绘制风险-时间曲线；
+    若直接双击以 file:// 打开，则只能回放原始画面（浏览器不允许跨源上传）。</footer>
 <script>
 (function () {
   var R = REPORT, tl = R.timeline || [], ev = R.events || [], meta = R.meta || {};
@@ -609,21 +620,25 @@
     (meta.frames || 0) + "帧 / " + (meta.duration || 0).toFixed(1) + "s · 后端 " + (meta.backend || "?") +
     (meta.learned ? " · 模型 学习" : " · 模型 启发式");
   var chips = document.getElementById("chips");
-  ["LOW", "ATTENTION", "CAUTION", "DANGER"].forEach(function (k) {
-    var n = (R.levels || {})[k] || 0;
-    var d = document.createElement("span");
-    d.className = "chip";
-    d.innerHTML = '<b style="color:' + COL[k] + '">' + k + "</b> " + n + "帧";
-    chips.appendChild(d);
-  });
-  if (R.top_danger) {
-    var td = R.top_danger;
-    var c = document.createElement("span");
-    c.className = "chip";
-    c.innerHTML = "最高风险 " + td.label + " 风险" + td.risk.toFixed(2) + " TTC " +
-      (td.ttc == null ? "-" : td.ttc.toFixed(2) + "s") + " @" + td.t.toFixed(2) + "s";
-    chips.appendChild(c);
+  function renderChips() {
+    chips.innerHTML = "";
+    ["LOW", "ATTENTION", "CAUTION", "DANGER"].forEach(function (k) {
+      var n = (R.levels || {})[k] || 0;
+      var d = document.createElement("span");
+      d.className = "chip";
+      d.innerHTML = '<b style="color:' + COL[k] + '">' + k + "</b> " + n + "帧";
+      chips.appendChild(d);
+    });
+    if (R.top_danger) {
+      var td = R.top_danger;
+      var c = document.createElement("span");
+      c.className = "chip";
+      c.innerHTML = "最高风险 " + td.label + " 风险" + td.risk.toFixed(2) + " TTC " +
+        (td.ttc == null ? "-" : td.ttc.toFixed(2) + "s") + " @" + td.t.toFixed(2) + "s";
+      chips.appendChild(c);
+    }
   }
+  renderChips();
 
   // ---------- 图片选择 ----------
   var imgP = document.getElementById("imgPreview");
@@ -655,6 +670,8 @@
       redraw();
     }, { once: true });
     video.play().catch(function () {});
+    document.getElementById("analyzeBtn").hidden = false;
+    startAnalyze(f);        // 交给本地分析服务: 检测 + 风险标注 + 报告
   };
   function showImg(src, name, showDl) {
     imgP.src = src; imgP.classList.add("show");
@@ -812,20 +829,24 @@
 
   // 事件列表(可点击定位)
   var el = document.getElementById("evlist");
-  ev.forEach(function (e) {
-    var d = document.createElement("div");
-    d.className = "ev";
-    d.innerHTML = '<span class="dot" style="background:' + COL[e.level] + '"></span>' +
-      "<span><b>" + e.level + "</b>" + (e.level === "DANGER" ? " ⚠" : "") + " @" + fmtT(e.t) +
-      " · " + e.label + (e.ttc != null ? " · TTC " + e.ttc.toFixed(2) + "s" : "") +
-      " · 风险 " + e.risk.toFixed(2) + " · " + e.zone + "</span>";
-    d.onclick = function () { video.currentTime = e.t; video.pause(); redraw(); };
-    el.appendChild(d);
-  });
-  document.getElementById("events-info").textContent =
-    "预警事件 " + ev.length + " 次" + (R.elapsed_s ? " · 分析耗时 " + R.elapsed_s + "s" : "") +
-    (R.top_danger ? " · 最危险目标 " + R.top_danger.label + " 风险 " + R.top_danger.risk.toFixed(2) +
-      " TTC " + (R.top_danger.ttc == null ? "-" : R.top_danger.ttc.toFixed(2) + "s") : "");
+  function renderEvents() {
+    el.innerHTML = "";
+    ev.forEach(function (e) {
+      var d = document.createElement("div");
+      d.className = "ev";
+      d.innerHTML = '<span class="dot" style="background:' + COL[e.level] + '"></span>' +
+        "<span><b>" + e.level + "</b>" + (e.level === "DANGER" ? " ⚠" : "") + " @" + fmtT(e.t) +
+        " · " + e.label + (e.ttc != null ? " · TTC " + e.ttc.toFixed(2) + "s" : "") +
+        " · 风险 " + e.risk.toFixed(2) + " · " + e.zone + "</span>";
+      d.onclick = function () { video.currentTime = e.t; video.pause(); redraw(); };
+      el.appendChild(d);
+    });
+    document.getElementById("events-info").textContent =
+      "预警事件 " + ev.length + " 次" + (R.elapsed_s ? " · 分析耗时 " + R.elapsed_s + "s" : "") +
+      (R.top_danger ? " · 最危险目标 " + R.top_danger.label + " 风险 " + R.top_danger.risk.toFixed(2) +
+        " TTC " + (R.top_danger.ttc == null ? "-" : R.top_danger.ttc.toFixed(2) + "s") : "");
+  }
+  renderEvents();
 
   // 点击/拖动定位视频
   var dragging = false;
@@ -849,6 +870,65 @@
   }, 120);
   video.addEventListener("seeking", redraw);
   video.addEventListener("play", redraw);
+
+  // ---------------- 本地分析服务: 导入视频 -> 检测 + 风险标注 ----------------
+  var aprog = document.getElementById("aprog"), pfill = document.getElementById("pfill"), ptext = document.getElementById("ptext");
+  function setProg(msg, frac) {
+    aprog.hidden = false;
+    ptext.textContent = msg;
+    pfill.style.width = (Math.max(0, Math.min(1, frac || 0)) * 100).toFixed(1) + "%";
+  }
+  function startAnalyze(file) {
+    if (!file) return;
+    document.getElementById("analyzeBtn").hidden = false;
+    setProg("上传视频 " + (file.size / 1048576).toFixed(1) + " MB …", 0.02);
+    fetch("/api/analyze", { method: "POST", headers: { "X-Filename": encodeURIComponent(file.name) }, body: file })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (j) { if (j.error) throw new Error(j.error); pollJob(j.id); })
+      .catch(function (err) {
+        setProg("未连接本地分析服务（" + err.message + "）：请在本目录运行 python web_server.py，" +
+          "然后访问 http://127.0.0.1:8010/ 再导入视频。现在只能回放原始画面。", 0);
+      });
+  }
+  function pollJob(id) {
+    fetch("/api/status/" + id).then(function (r) { return r.json(); }).then(function (s) {
+      if (s.state === "done") {
+        setProg("分析完成：已生成带目标框与风险标注的视频", 1);
+        applyReport(s.report, s.video);
+        setTimeout(function () { aprog.hidden = true; }, 2000);
+      } else if (s.state === "error") {
+        setProg("分析失败：" + (s.message || "未知错误"), 0);
+      } else {
+        var pct = Math.round((s.progress || 0) * 100);
+        setProg("正在逐帧检测 / 跟踪 / 评分 " + pct + "%  (" + (s.done || 0) + "/" + (s.total || 0) + " 帧)", s.progress || 0);
+        setTimeout(function () { pollJob(id); }, 700);
+      }
+    }).catch(function () { setTimeout(function () { pollJob(id); }, 1500); });
+  }
+  function applyReport(rep, vurl) {
+    R = rep; tl = rep.timeline || []; ev = rep.events || []; meta = rep.meta || {};
+    DUR = meta.duration || DUR;
+    CUR = DUR;
+    reportActive = true;
+    reportName = "服务器分析结果";
+    document.getElementById("hdrMeta").textContent =
+      "服务器分析: " + String(meta.src || "").split("/").pop() + " · " + (meta.width || 0) + "x" + (meta.height || 0) +
+      " · " + (meta.frames || 0) + "帧 / " + (meta.duration || 0).toFixed(1) + "s · 后端 " + (meta.backend || "?") +
+      (meta.learned ? " · 模型 学习" : " · 模型 启发式");
+    document.getElementById("vneed").textContent =
+      "本视频已由服务器完成检测与风险标注，右侧曲线与事件列表来自本次分析结果。";
+    renderChips(); renderEvents();
+    if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+    video.src = vurl;
+    video.load();
+    video.addEventListener("loadedmetadata", function () { CUR = video.duration || DUR; redraw(); }, { once: true });
+    redraw();
+    video.play().catch(function () {});
+  }
+  document.getElementById("analyzeBtn").onclick = function () {
+    var f = vfileEl.files && vfileEl.files[0];
+    if (f) startAnalyze(f);
+  };
 
   resize(); redraw();
   if (video.videoWidth === 0) {
