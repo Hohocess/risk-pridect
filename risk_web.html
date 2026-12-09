@@ -7,19 +7,20 @@
 <script>const REPORT = {
  "meta": {
   "src": "samples/kitti.mp4",
-  "dst": "samples/kitti_annotated.mp4",
+  "dst": "samples/kitti_learned_annotated.mp4",
   "backend": "ultralytics-yolov8n",
   "fps": 30.0,
   "width": 1226,
   "height": 370,
   "frames": 498,
-  "duration": 16.6
+  "duration": 16.6,
+  "learned": true
  },
  "levels": {
-  "LOW": 4,
-  "ATTENTION": 27,
-  "CAUTION": 177,
-  "DANGER": 290
+  "LOW": 3,
+  "ATTENTION": 24,
+  "CAUTION": 175,
+  "DANGER": 296
  },
  "events": [
   {
@@ -27,114 +28,306 @@
    "t": 0.17,
    "level": "CAUTION",
    "label": "vehicle",
-   "ttc": 0.9,
-   "risk": 0.682,
+   "ttc": 0.57,
+   "risk": 0.735,
    "box": [
     412.9,
     182.6,
     481.2,
     237.0
    ],
-   "zone": "forward"
+   "zone": "forward",
+   "motion": {
+    "dir": "APPROACH",
+    "accel": 16.227,
+    "zone": 0.008,
+    "area_frac": 0.00818,
+    "fut": [
+     30.437158570808055,
+     370.0,
+     504.23596456147715,
+     370.0
+    ],
+    "past_cell": [
+     3,
+     2
+    ],
+    "cur_cell": [
+     3,
+     2
+    ],
+    "fut_cell": [
+     5,
+     0
+    ]
+   }
   },
   {
-   "frame": 55,
-   "t": 1.83,
+   "frame": 96,
+   "t": 3.2,
    "level": "DANGER",
    "label": "vehicle",
-   "ttc": 1.28,
+   "ttc": 0.27,
    "risk": 0.853,
    "box": [
-    467.9,
-    177.2,
-    515.7,
-    211.7
+    432.6,
+    187.6,
+    504.8,
+    242.2
    ],
-   "zone": "forward"
+   "zone": "forward",
+   "motion": {
+    "dir": "APPROACH",
+    "accel": 11.395,
+    "zone": -0.169,
+    "area_frac": 0.00869,
+    "fut": [
+     0.0,
+     370.0,
+     533.3388454674282,
+     370.0
+    ],
+    "past_cell": [
+     3,
+     3
+    ],
+    "cur_cell": [
+     3,
+     3
+    ],
+    "fut_cell": [
+     5,
+     0
+    ]
+   }
   },
   {
-   "frame": 147,
-   "t": 4.9,
+   "frame": 154,
+   "t": 5.13,
    "level": "DANGER",
    "label": "vehicle",
-   "ttc": 1.28,
+   "ttc": 0.21,
+   "risk": 0.868,
+   "box": [
+    467.6,
+    185.0,
+    529.3,
+    224.4
+   ],
+   "zone": "forward",
+   "motion": {
+    "dir": "APPROACH",
+    "accel": 52.582,
+    "zone": -0.169,
+    "area_frac": 0.00535,
+    "fut": [
+     0.0,
+     370.0,
+     455.62399012983116,
+     290.8745568656841
+    ],
+    "past_cell": [
+     3,
+     3
+    ],
+    "cur_cell": [
+     3,
+     3
+    ],
+    "fut_cell": [
+     5,
+     0
+    ]
+   }
+  },
+  {
+   "frame": 217,
+   "t": 7.23,
+   "level": "DANGER",
+   "label": "vehicle",
+   "ttc": 0.4,
    "risk": 0.853,
    "box": [
-    403.9,
-    171.9,
-    470.2,
-    221.3
+    679.7,
+    187.9,
+    732.7,
+    248.3
    ],
-   "zone": "forward"
+   "zone": "forward",
+   "motion": {
+    "dir": "APPROACH",
+    "accel": -32.911,
+    "zone": 0.07,
+    "area_frac": 0.00706,
+    "fut": [
+     616.6681671393219,
+     0.0,
+     7.180240067517668,
+     8.172878172280903
+    ],
+    "past_cell": [
+     3,
+     4
+    ],
+    "cur_cell": [
+     4,
+     4
+    ],
+    "fut_cell": [
+     0,
+     4
+    ]
+   }
   },
   {
-   "frame": 194,
-   "t": 6.47,
+   "frame": 325,
+   "t": 10.83,
    "level": "DANGER",
    "label": "vehicle",
-   "ttc": 0.7,
-   "risk": 0.858,
+   "ttc": 0.14,
+   "risk": 0.885,
    "box": [
-    357.5,
-    184.9,
-    419.6,
-    215.7
-   ],
-   "zone": "forward"
-  },
-  {
-   "frame": 326,
-   "t": 10.87,
-   "level": "DANGER",
-   "label": "vehicle",
-   "ttc": 0.53,
-   "risk": 0.869,
-   "box": [
-    767.3,
-    158.4,
-    822.1,
+    767.8,
+    158.8,
+    820.1,
     204.5
    ],
-   "zone": "forward"
+   "zone": "forward",
+   "motion": {
+    "dir": "APPROACH",
+    "accel": 77.386,
+    "zone": 0.049,
+    "area_frac": 0.00527,
+    "fut": [
+     1226.0,
+     248.15121798478614,
+     387.03347539004085,
+     337.50506368572866
+    ],
+    "past_cell": [
+     3,
+     5
+    ],
+    "cur_cell": [
+     3,
+     5
+    ],
+    "fut_cell": [
+     4,
+     7
+    ]
+   }
   },
   {
    "frame": 408,
    "t": 13.6,
    "level": "CAUTION",
    "label": "vehicle",
-   "ttc": 0.53,
-   "risk": 0.66,
+   "ttc": 0.16,
+   "risk": 0.712,
    "box": [
     814.1,
     176.2,
     845.8,
     200.8
    ],
-   "zone": "forward"
+   "zone": "forward",
+   "motion": {
+    "dir": "APPROACH",
+    "accel": 189.322,
+    "zone": -0.083,
+    "area_frac": 0.00172,
+    "fut": [
+     0.0,
+     252.90668198012773,
+     234.66623029319555,
+     181.98738824408974
+    ],
+    "past_cell": [
+     3,
+     5
+    ],
+    "cur_cell": [
+     3,
+     5
+    ],
+    "fut_cell": [
+     4,
+     0
+    ]
+   }
   },
   {
    "frame": 489,
    "t": 16.3,
    "level": "CAUTION",
    "label": "vehicle",
-   "ttc": 1.52,
-   "risk": 0.653,
+   "ttc": 0.46,
+   "risk": 0.693,
    "box": [
     471.8,
     155.7,
     541.0,
     221.1
    ],
-   "zone": "forward"
+   "zone": "forward",
+   "motion": {
+    "dir": "APPROACH",
+    "accel": 66.162,
+    "zone": -0.169,
+    "area_frac": 0.00998,
+    "fut": [
+     63.72755975144764,
+     370.0,
+     510.9435774725598,
+     370.0
+    ],
+    "past_cell": [
+     3,
+     3
+    ],
+    "cur_cell": [
+     3,
+     3
+    ],
+    "fut_cell": [
+     5,
+     0
+    ]
+   }
   }
  ],
  "top_danger": {
   "label": "vehicle",
   "risk": 1.0,
-  "ttc": 0.58,
-  "t": 0.33,
-  "frame": 10,
-  "level": "DANGER"
+  "ttc": 0.26,
+  "t": 0.2,
+  "frame": 6,
+  "level": "DANGER",
+  "motion": {
+   "dir": "APPROACH",
+   "accel": 15.783,
+   "zone": 0.008,
+   "area_frac": 0.01026,
+   "fut": [
+    0.0,
+    370.0,
+    585.9827297323418,
+    370.0
+   ],
+   "past_cell": [
+    3,
+    2
+   ],
+   "cur_cell": [
+    3,
+    2
+   ],
+   "fut_cell": [
+    5,
+    0
+   ]
+  }
  },
  "timeline": [
   {
@@ -147,14 +340,14 @@
   {
    "f": 30,
    "t": 1.0,
-   "risk": 0.873,
+   "risk": 0.875,
    "level": "DANGER",
    "n": 2
   },
   {
    "f": 60,
    "t": 2.0,
-   "risk": 0.897,
+   "risk": 0.903,
    "level": "DANGER",
    "n": 4
   },
@@ -168,96 +361,96 @@
   {
    "f": 120,
    "t": 4.0,
-   "risk": 0.949,
+   "risk": 0.948,
    "level": "DANGER",
    "n": 6
   },
   {
    "f": 150,
    "t": 5.0,
-   "risk": 0.756,
+   "risk": 0.76,
    "level": "CAUTION",
    "n": 9
   },
   {
    "f": 180,
    "t": 6.0,
-   "risk": 0.886,
+   "risk": 0.885,
    "level": "DANGER",
    "n": 9
   },
   {
    "f": 210,
    "t": 7.0,
-   "risk": 0.816,
+   "risk": 0.818,
    "level": "CAUTION",
    "n": 9
   },
   {
    "f": 240,
    "t": 8.0,
-   "risk": 0.902,
+   "risk": 0.91,
    "level": "DANGER",
    "n": 11
   },
   {
    "f": 270,
    "t": 9.0,
-   "risk": 0.935,
+   "risk": 0.94,
    "level": "DANGER",
    "n": 7
   },
   {
    "f": 300,
    "t": 10.0,
-   "risk": 0.902,
+   "risk": 0.903,
    "level": "DANGER",
    "n": 5
   },
   {
    "f": 330,
    "t": 11.0,
-   "risk": 0.966,
+   "risk": 0.98,
    "level": "DANGER",
    "n": 7
   },
   {
    "f": 360,
    "t": 12.0,
-   "risk": 0.984,
+   "risk": 0.989,
    "level": "DANGER",
    "n": 7
   },
   {
    "f": 390,
    "t": 13.0,
-   "risk": 0.794,
+   "risk": 0.784,
    "level": "CAUTION",
    "n": 7
   },
   {
    "f": 420,
    "t": 14.0,
-   "risk": 0.665,
+   "risk": 0.667,
    "level": "CAUTION",
    "n": 6
   },
   {
    "f": 450,
    "t": 15.0,
-   "risk": 0.628,
+   "risk": 0.626,
    "level": "ATTENTION",
    "n": 6
   },
   {
    "f": 480,
    "t": 16.0,
-   "risk": 0.674,
+   "risk": 0.677,
    "level": "CAUTION",
    "n": 5
   }
  ],
- "elapsed_s": 24.43
+ "elapsed_s": 22.6
 };</script>
 <style>
   :root { --bg:#14161b; --card:#1e2128; --line:#2d313b; --fg:#d7dbe2; --dim:#8b92a0;
@@ -314,7 +507,7 @@
 </header>
 <main>
   <div class="card" id="vwrap">
-    <video id="v" controls preload="metadata" src="samples/kitti_annotated.mp4"></video>
+    <video id="v" controls preload="metadata" src="samples/kitti_learned_annotated.mp4"></video>
     <div class="chips" id="chips"></div>
     <div class="hint" id="vneed"></div>
   </div>
@@ -374,7 +567,8 @@
 
   document.getElementById("hdrMeta").textContent =
     (meta.src || "") + " · " + (meta.width || 0) + "x" + (meta.height || 0) + " · " +
-    (meta.frames || 0) + "帧 / " + (meta.duration || 0).toFixed(1) + "s · 后端 " + (meta.backend || "?");
+    (meta.frames || 0) + "帧 / " + (meta.duration || 0).toFixed(1) + "s · 后端 " + (meta.backend || "?") +
+    (meta.learned ? " · 模型 学习" : " · 模型 启发式");
   var chips = document.getElementById("chips");
   ["LOW", "ATTENTION", "CAUTION", "DANGER"].forEach(function (k) {
     var n = (R.levels || {})[k] || 0;

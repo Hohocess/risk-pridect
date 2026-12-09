@@ -7,5 +7,7 @@ __pycache__/
 .DS_Store
 .probe_py/
 _wheels/
+nexar_feat/
+nexar_feat/
 probe_env.py
 test_probe.py

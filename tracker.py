@@ -10,7 +10,7 @@ from config import TRACKING
 
 class Track:
     __slots__ = ("id", "cls", "box", "conf", "history", "missed", "alive",
-                 "last_t", "risk", "ttc", "slope", "risk_source", "level")
+                 "last_t", "risk", "ttc", "slope", "risk_source", "level", "motion")
 
     def __init__(self, tid, det, t):
         self.id = tid
@@ -29,6 +29,7 @@ class Track:
         self.slope = 0.0
         self.risk_source = "NONE"
         self.level = "LOW"
+        self.motion = None
 
     def _xc(self):
         return (self.box[0] + self.box[2]) / 2.0

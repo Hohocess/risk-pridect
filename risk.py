@@ -7,7 +7,7 @@
   2. 画面位置        -> 车道区域(正前方/左右前/远处侧面)
   3. 目标类型        -> 弱势交通参与者权重更高
 """
-from config import RISK, LEVEL_ORDER
+from config import RISK, LEARNED_RISK, LEVEL_ORDER
 
 
 def clip01(x):
@@ -62,9 +62,36 @@ class ObjectRisk:
         self.box = track.box
         self.zone = lane_zone(track.box, W, H)
         self.lane = RISK["lane_score"].get(self.zone, RISK["lane_score"]["other"])
-        self.slope = track.compute_growth()
+        learned = track.risk_source == "LEARNED" and track.motion is not None
+        if not learned:
+            self.slope = track.compute_growth()
+        else:
+            self.slope = track.slope
         self.prox = _prox_risk(track.box, W, H)
         tw = RISK["type_weight"].get(track.cls, RISK["type_weight"]["unknown"])
+        if learned:
+            self.ttc = track.ttc
+            self.speed_risk = track.motion.get("speed_risk", 0.0)
+            self.source = "LEARNED"
+            learned_risk = track.risk
+            gh = track.compute_growth()
+            if gh > RISK["approach_slope"]:
+                h_speed = _ttc_risk(1.0 / gh)
+            elif gh < -RISK["approach_slope"]:
+                h_speed = 0.25 * self.prox
+            else:
+                h_speed = 0.75 * self.prox
+            h_raw = 0.66 * h_speed + 0.34 * self.lane
+            h_risk = clip01(h_raw * tw)
+            if LEARNED_RISK.get("fusion", "blend") == "max":
+                self.risk = clip01(max(learned_risk, h_risk))
+            else:
+                bw = float(LEARNED_RISK.get("blend", 0.55))
+                self.risk = clip01(bw * learned_risk + (1.0 - bw) * h_risk)
+            track.risk = self.risk
+            self.level = risk_to_level(self.risk)
+            track.level = self.level
+            return
         if self.slope > RISK["approach_slope"]:
             self.ttc = 1.0 / self.slope
             self.speed_risk = _ttc_risk(self.ttc)

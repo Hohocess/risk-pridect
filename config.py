@@ -49,6 +49,16 @@ RISK = {
     "level_th": {"DANGER": 0.85, "CAUTION": 0.65, "ATTENTION": 0.45},
 }
 
+# 学习型风险参数(由 train_risk_net.py 在 Nexar FULL 上反向传播训练)
+LEARNED_RISK = {
+    "enabled": True,
+    "params_path": os.path.join(os.path.dirname(os.path.abspath(__file__)), "risk_params.json"),
+    "grid_rows": 6,
+    "grid_cols": 8,
+    "blend": 0.5,
+    "fusion": "max",
+}
+
 COLORS = {
     "LOW":       (60, 200, 60),
     "ATTENTION": (0, 220, 235),
