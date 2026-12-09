@@ -10,7 +10,8 @@ from config import TRACKING
 
 class Track:
     __slots__ = ("id", "cls", "box", "conf", "history", "missed", "alive",
-                 "last_t", "risk", "ttc", "slope", "risk_source", "level", "motion")
+                 "last_t", "risk", "ttc", "slope", "risk_source", "level", "motion",
+                 "mstate", "slope_s", "slope_t")
 
     def __init__(self, tid, det, t):
         self.id = tid
@@ -30,6 +31,11 @@ class Track:
         self.risk_source = "NONE"
         self.level = "LOW"
         self.motion = None
+        # 运动估计的跨帧平滑状态(由 risk_learned 维护): 速度/加速度保留并平滑
+        self.mstate = {}
+        # ln(尺寸)变化率的时域平滑值: 启发式与学习型共用的稳定接近速度
+        self.slope_s = 0.0
+        self.slope_t = -1.0
 
     def _xc(self):
         return (self.box[0] + self.box[2]) / 2.0
@@ -78,7 +84,17 @@ class Track:
             return self.slope
         A = np.vstack([np.ones(n), ts - ts[-1]]).T
         coef, *_ = np.linalg.lstsq(A, ys, rcond=None)
-        self.slope = float(coef[1])       # d(ln s)/dt, 单位 1/s
+        raw = float(coef[1])              # d(ln s)/dt, 单位 1/s
+        # 时域平滑: 逐帧回归噪声大, 用时间常数 EMA 稳定输出;
+        # 若中间断测超过 0.5s, 直接采用新的原始值, 避免拖尾。
+        gap = ts[-1] - self.slope_t
+        if self.slope_t < 0 or gap > 0.5 or gap < 0:
+            self.slope_s = raw
+        elif gap > 1e-6:
+            k = 1.0 - math.exp(-min(0.5, gap) / 0.30)
+            self.slope_s += k * (raw - self.slope_s)
+        self.slope_t = ts[-1]
+        self.slope = float(self.slope_s)
         return self.slope
 
     def estimate_ttc(self):
@@ -137,4 +153,6 @@ class Tracker:
                 matched_tracks.append(tr)
         # 清理长时间失配的轨迹
         self.tracks = [tr for tr in self.tracks if tr.missed <= self.max_missed]
-        return matched_tracks
+        # 返回全部存活轨迹(含暂时漏检的): 漏检帧继续沿用上一帧的平滑速度与风险,
+        # 让速度/风险连续保持, 而不是一帧有一帧没有。
+        return list(self.tracks)

@@ -28,5 +28,5 @@
 - 最终风险 = max(学习型风险, 启发式近碰风险) (LEARNED_RISK.fusion="max"), 保证近距离接近在演示视频上仍有 CAUTION/DANGER 分级
 
 ## 实际演示效果 (kitti.mp4, 学习型)
-- LEVELS: LOW=3 ATTENTION=24 CAUTION=175 DANGER=296; 预警事件 7 次
+- LEVELS: LOW=7 ATTENTION=52 CAUTION=230 DANGER=209; 预警事件 8 次; 最高风险 vehicle risk=1.00 TTC 0.4s @t=11.8s(逐帧连续处理, 速度/风险经 0.6s 窗口回归+EMA 平滑, 漏检帧保持)
 - top_danger: vehicle risk=1.00 ttc=0.26s @t=0.2s (DANGER)

@@ -47,6 +47,7 @@ class RiskPlayer(tk.Tk):
         self._last_level = "LOW"
         self._backend_name = "?"
         self._disp_scale = 1.0
+        self._scale_sync = False   # 程序内更新进度条时屏蔽 seek 回调
 
         # ---- 引擎(后端懒加载, 启动时探测) ----
         self._engine_lock = threading.Lock()
@@ -108,9 +109,13 @@ class RiskPlayer(tk.Tk):
         # 控制条
         ctl = tk.Frame(self, bg="#26282f")
         ctl.grid(row=2, column=0, sticky="ew")
+        # 注意: 不绑定 command。tk.Scale 会在 set() 时也回调 command,
+        # 导致播放中每帧都触发一次 seek -> 重启播放线程、清空跟踪(速度断续)。
+        # 只监听鼠标释放, 程序内 set() 永远不触发 seek。
         self.scale = tk.Scale(ctl, from_=0, to=1, orient="horizontal", bg="#26282f",
-                              fg="white", highlightthickness=0, command=self._on_seek)
+                              fg="white", highlightthickness=0)
         self.scale.pack(side="left", fill="x", expand=True, padx=8, pady=4)
+        self.scale.bind("<ButtonRelease-1>", self._on_scale_release)
         self.lbl_time = tk.Label(ctl, text="0.0s / 0.0s", bg="#26282f", fg="#cfd3dc",
                                  font=("Microsoft YaHei UI", 9))
         self.lbl_time.pack(side="left", padx=6)
@@ -249,25 +254,27 @@ class RiskPlayer(tk.Tk):
         if self.engine is None:
             messagebox.showerror("错误", "检测后端初始化失败")
             return
-        self._stop.set()
-        if self._worker and self._worker.is_alive():
-            self._worker.join(timeout=2.0)
-        self._stop = threading.Event()
+        # 先彻底停掉旧线程再重置引擎: 否则旧线程会继续往新队列写帧,
+        # 同一帧被重复处理、跟踪状态被反复清空(表现为速度断断续续/画面重复)。
+        self.stop_play()
+        stop_ev = threading.Event()
+        self._stop = stop_ev
         with self._engine_lock:
             self.engine.reset()
         self._queue = queue.Queue(maxsize=8)
         self._playing = True
         self.btn_play.config(text="暂停")
-        self._worker = threading.Thread(target=self._produce, args=(int(start_frame),), daemon=True)
+        self._worker = threading.Thread(target=self._produce,
+                                        args=(int(start_frame), stop_ev), daemon=True)
         self._worker.start()
 
-    def _produce(self, start_frame):
+    def _produce(self, start_frame, stop_ev):
         cap = cv2.VideoCapture(self.src)
         if start_frame > 0:
             cap.set(cv2.CAP_PROP_POS_FRAMES, start_frame)
         idx = start_frame
         t0 = time.time()
-        while not self._stop.is_set():
+        while not stop_ev.is_set():
             ok, frame = cap.read()
             if not ok:
                 break
@@ -278,18 +285,26 @@ class RiskPlayer(tk.Tk):
             except Exception as e:
                 self._queue.put(("error", str(e)))
                 break
-            try:
-                self._queue.put((idx, t_s, res), timeout=0.2)
-            except queue.Full:
-                pass
+            # 队列满时阻塞等待, 不丢帧：宁可慢放也要逐帧连续显示
+            while not stop_ev.is_set():
+                try:
+                    self._queue.put((idx, t_s, res), timeout=0.5)
+                    break
+                except queue.Full:
+                    continue
             idx += 1
-            # 生产者快于实时时限流
+            # 处理能跟上实时时才按实时节奏限流；落后则自然慢放, 不抽帧
             target = t0 + (idx - start_frame) / self.fps
             delay = target - time.time()
             if delay > 0:
-                time.sleep(delay)
+                time.sleep(min(delay, 0.1))
         cap.release()
-        self._queue.put(("end", None, None))
+        if not stop_ev.is_set():
+            # 只有自然播放到结尾才发结束信号, 避免被停掉的旧线程误停新一轮播放
+            try:
+                self._queue.put(("end", None, None), timeout=1.0)
+            except queue.Full:
+                pass
 
     def stop_play(self):
         self._stop.set()
@@ -298,32 +313,39 @@ class RiskPlayer(tk.Tk):
         self._playing = False
         self.btn_play.config(text="播放")
 
-    def _on_seek(self, val):
-        if self._playing and self.src:
-            self.start_play(int(float(val)))
+    def _on_scale_release(self, event=None):
+        # 仅在用户拖动/点击进度条松手时定位, 播放中的进度更新不会走到这里
+        if not (self._playing and self.src):
+            return
+        idx = int(float(self.scale.get()))
+        self.start_play(max(0, min(max(0, self.total_frames - 1), idx)))
 
     def _tick(self):
-        """消费分析结果队列, 按帧率节奏显示。"""
-        last = None
-        drained = 0
+        """每个 tick 只取一帧显示：不跳帧, 保证画面和速度连续。"""
         try:
-            while drained < 4:
-                item = self._queue.get_nowait()
-                if item[0] == "end":
-                    self._playing = False
-                    self.btn_play.config(text="播放")
-                    self._log("播放结束")
-                    break
-                if item[0] == "error":
-                    self._log(f"错误: {item[1]}")
-                    break
-                last = item
-                drained += 1
+            item = self._queue.get_nowait()
         except queue.Empty:
-            pass
-        if last is not None and self._playing:
-            self._show(last)
-        self.after(15, self._tick)
+            item = None
+        if item is not None:
+            if item[0] == "end":
+                self._playing = False
+                self.btn_play.config(text="播放")
+                self._log("播放结束")
+                item = None
+            elif item[0] == "error":
+                self._playing = False
+                self.btn_play.config(text="播放")
+                self._log(f"错误: {item[1]}")
+                item = None
+            elif self._playing:
+                self._show(item)
+        # 按视频帧率节奏刷新; 队列有积压时适度追赶(仍逐帧显示)
+        interval = 15
+        if self._playing and self.fps:
+            interval = max(10, min(60, int(1000.0 / self.fps)))
+        if self._playing and self._queue.qsize() > 5:
+            interval = max(8, interval // 2)
+        self.after(interval, self._tick)
 
     def _show(self, item):
         idx, t_s, res = item
@@ -336,7 +358,11 @@ class RiskPlayer(tk.Tk):
         from PIL import ImageTk, Image
         self._photo = ImageTk.PhotoImage(Image.fromarray(rgb))
         self.canvas.config(image=self._photo)
-        self.scale.set(idx)
+        self._scale_sync = True
+        try:
+            self.scale.set(idx)
+        finally:
+            self._scale_sync = False
         self.lbl_time.config(text=f"{t_s:.1f}s / {self.total_frames / self.fps:.1f}s")
         scene = res.scene
         self._draw_risk(scene.risk, scene.level)

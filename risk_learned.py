@@ -10,11 +10,18 @@ assess_track(track, W, H) 用 Track.history[(t, ln_scale, xc像素, yb像素)] �
 import json, math, os
 import numpy as np
 
-from config import RISK
+from config import RISK, MOTION_SMOOTH
 from risk import risk_to_level
 
 CLS_INDEX = {"pedestrian": 0, "cyclist": 1, "vehicle": 2, "unknown": 3}
 APPROACH_SLOPE = RISK["approach_slope"]
+
+# 时域平滑参数: 速度用约 0.6s 窗口回归 + 0.35s 时间常数 EMA;
+# 漏检帧保持(hold)上一帧速度, 避免速度/风险一帧有、一帧没有。
+SPEED_WIN_S = float(MOTION_SMOOTH.get("speed_win_s", 0.6))
+SPEED_TAU_S = float(MOTION_SMOOTH.get("speed_tau_s", 0.35))
+ACCEL_TAU_S = float(MOTION_SMOOTH.get("accel_tau_s", 0.8))
+HOLD_S = float(MOTION_SMOOTH.get("hold_s", 0.5))
 
 
 def _linfit(ts, ys):
@@ -29,12 +36,38 @@ def _linfit(ts, ys):
     return sum((t - tm) * (y - ym) for t, y in zip(ts, ys)) / d
 
 
+def _wlinfit(ts, ys, t_ref, win):
+    """在最近 win 秒的样本上做加权最小二乘(越新权重越大), 返回斜率(单位 1/s)。
+
+    相比只取最后 3 个点, 整个窗口回归能显著抑制逐帧检测框抖动带来的速度跳变。
+    """
+    pts = [(t, y) for t, y in zip(ts, ys) if t >= t_ref - win]
+    n = len(pts)
+    if n < 2:
+        return 0.0
+    ts_a = np.asarray([p[0] for p in pts], dtype=np.float64)
+    ys_a = np.asarray([p[1] for p in pts], dtype=np.float64)
+    age = t_ref - ts_a
+    w = np.exp(-age / max(win * 0.45, 1e-3))
+    A = np.vstack([np.ones(n), ts_a - t_ref]).T * w[:, None]
+    b = ys_a * w
+    try:
+        coef, *_ = np.linalg.lstsq(A, b, rcond=None)
+    except Exception:
+        return 0.0
+    return float(coef[1])
+
+
 def _poly2a(ts, ys):
+    """对最近约 0.9s 内最多 12 个点做二次拟合, 返回二阶导数(单位 1/s^2)。"""
     n = len(ts)
     if n < 4:
         return 0.0
-    x = np.asarray(ts, dtype=np.float64) - ts[-1]
-    y = np.asarray(ys, dtype=np.float64)
+    k = min(12, n)
+    x = np.asarray(ts[-k:], dtype=np.float64) - ts[-1]
+    if x[-1] - x[0] < 0.12:
+        return 0.0
+    y = np.asarray(ys[-k:], dtype=np.float64)
     try:
         c = np.polyfit(x, y, 2)
         return float(2.0 * c[0])
@@ -96,12 +129,34 @@ class LearnedRiskScorer:
         xcs = [h[2] / W for h in hist]   # 归一化(与训练特征同轴)
         ybs = [h[3] / H for h in hist]
         lns = [h[1] for h in hist]       # ln_scale(像素半尺寸)
-        vx = _linfit(ts[-3:], xcs[-3:])
-        vy = _linfit(ts[-3:], ybs[-3:])
-        vln = _linfit(ts[-3:], lns[-3:])      # d ln_scale / dt
-        aln = _poly2a(ts[-6:], lns[-6:])
-        ax = _poly2a(ts[-6:], xcs[-6:])
-        ay = _poly2a(ts[-6:], ybs[-6:])
+        t_now = ts[-1]
+        # 整窗口加权回归 -> 抗单帧框抖动
+        vx_raw = _wlinfit(ts, xcs, t_now, SPEED_WIN_S)
+        vy_raw = _wlinfit(ts, ybs, t_now, SPEED_WIN_S)
+        vln_raw = _wlinfit(ts, lns, t_now, SPEED_WIN_S)   # d ln_scale / dt
+        aln_raw = _poly2a(ts, lns)
+        ax_raw = _poly2a(ts, xcs)
+        ay_raw = _poly2a(ts, ybs)
+        # EMA 时域平滑; 漏检帧没有新观测 -> 保持上一帧速度(hold), 不归零也不跳变
+        st = track.mstate
+        prev_t = st.get("t_meas")
+        if prev_t is None or (t_now - prev_t) > HOLD_S or (t_now - prev_t) < 0:
+            st["vx"], st["vy"], st["vln"] = vx_raw, vy_raw, vln_raw
+            st["ax"], st["ay"], st["aln"] = ax_raw, ay_raw, aln_raw
+            st["t_meas"] = t_now
+        elif t_now > prev_t + 1e-6:
+            dt_step = min(0.5, t_now - prev_t)
+            kv = 1.0 - math.exp(-dt_step / SPEED_TAU_S)
+            ka = 1.0 - math.exp(-dt_step / ACCEL_TAU_S)
+            st["vx"] += kv * (vx_raw - st["vx"])
+            st["vy"] += kv * (vy_raw - st["vy"])
+            st["vln"] += kv * (vln_raw - st["vln"])
+            st["ax"] += ka * (ax_raw - st["ax"])
+            st["ay"] += ka * (ay_raw - st["ay"])
+            st["aln"] += ka * (aln_raw - st["aln"])
+            st["t_meas"] = t_now
+        vx, vy, vln, aln = st["vx"], st["vy"], st["vln"], st["aln"]
+        ax, ay = st.get("ax", 0.0), st.get("ay", 0.0)
         xc, yb, ln = xcs[-1], ybs[-1], lns[-1]
         tp = ts[-1] - p.past_dt
         bi = min(range(len(ts)), key=lambda i: abs(ts[i] - tp))

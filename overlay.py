@@ -102,11 +102,13 @@ def collect_texts(frame, scene, meta):
         color = COLORS.get(o.level, COLORS["LOW"])
         if getattr(o.track, "risk_source", "") == "LEARNED" and getattr(o.track, "motion", None):
             dword = {"APPROACH": "接近", "AWAY": "远离", "STATIC": "静止"}.get(o.track.motion.get("dir", "STATIC"), "静止")
-            acc = o.track.motion.get("accel", 0.0)
+            acc = max(-9.9, min(9.9, float(o.track.motion.get("accel", 0.0))))
             if o.ttc != float("inf"):
                 tag = f"{o.label} {dword} a{acc:+.2f} TTC {o.ttc:.1f}s"
             else:
                 tag = f"{o.label} {dword} a{acc:+.2f}"
+            if getattr(o.track, "stale", False):
+                tag += " 保持"   # 本帧漏检, 速度/风险沿用上一帧
         elif o.ttc != float("inf") and o.source == "TTC":
             tag = f"{o.label} TTC {o.ttc:.1f}s"
         elif o.source == "AWAY":
