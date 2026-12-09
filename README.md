@@ -76,19 +76,39 @@ Python >= 3.10。核心依赖：
 
 ## 目录结构
 
-    config.py        配置(检测/跟踪/风险参数, 分级阈值)
+    # 核心流水线
+    config.py        配置(检测/跟踪/风险参数, 分级阈值, MOTION_SMOOTH)
     detector.py      检测后端: ultralytics / ONNX YOLOv8n / HOG+背景差分
-    tracker.py       IoU 多目标跟踪, 保存目标尺寸-位置连续历史
-    risk.py          接近风险评估引擎
-    risk_learned.py   学习型风险评分器(载入 risk_params.json)
-    nexar_feat.py     Nexar FULL 特征提取(目标轨迹样本)
-    train_risk_net.py 反向传播训练风险参数
-    overlay.py       画面叠加(目标框/标签/风险条/预警横幅, 中文渲染)
+    tracker.py       IoU 多目标跟踪, 保存目标尺寸-位置连续历史(含漏检保持)
+    risk.py          接近风险评估引擎(启发式 + 学习型 max 融合)
+    risk_learned.py  学习型风险评分器(载入 risk_params.json)
+    overlay.py       画面叠加(目标框/标签/未来预测框/风险条/预警横幅, 中文渲染)
     engine.py        检测->跟踪->评估->叠加流水线, 视频导出与报告
     main.py          命令行入口
-    gui.py           可视化回放窗口
-    make_sample.py   合成演示视频生成器
-    test_pipeline.py 端到端自测脚本
+    gui.py           桌面可视化窗口(Tkinter)
+
+    # 网页版
+    risk_web.html    网页分析台(内置演示报告; 导入视频会提交给本地服务分析)
+    web_server.py    本地分析服务(检测 + 风险标注 + 报告, 供网页导入视频使用)
+
+    # 训练与自测
+    nexar_feat.py     Nexar FULL 特征提取(目标轨迹样本)
+    train_risk_net.py 反向传播训练风险参数 -> risk_params.json
+    risk_params.json / risk_params_report.md   训练产物与参数确认报告
+    risk_train_curve.json / risk_train_report.json  训练曲线与统计
+    make_sample.py    合成演示视频生成器
+    test_pipeline.py  端到端自测脚本
+
+    # 启动脚本
+    run_gui.bat / run_cli.bat / run_web.bat
+
+    # 目录
+    samples/      演示视频与标注结果(kitti.mp4、*_annotated.mp4、报告/截图)
+    model/        ONNX 模型目录(可选, 当前用 yolov8n.pt)
+    py_deps/      离线依赖(解包的 ultralytics 等 wheel, 启动时自动加入 sys.path)
+    nexar_feat/   Nexar 特征缓存(训练用, 已被 .gitignore 忽略)
+    tools/        辅助与一次性脚本(环境诊断、报告生成、OCR、截图校验等, 不参与运行)
+    archive/      其他实验材料归档(机器学习课程实验与报告 PDF 等, 不参与运行)
 
 ## 输出
 

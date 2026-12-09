@@ -12,3 +12,6 @@ nexar_feat/
 probe_env.py
 test_probe.py
 samples/web_out/
+archive/
+tools/
+model/
