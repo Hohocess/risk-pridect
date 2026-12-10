@@ -53,30 +53,6 @@ def draw_track_box(frame, obj, t_s, flashing=False):
     cv2.rectangle(frame, (x1, y1), (x2, y2), color, thick)
     if obj.level == "DANGER":
         cv2.rectangle(frame, (x1 - 3, y1 - 3), (x2 + 3, y2 + 3), color, 1)
-    # 学习型模型: 预测的未来位置(虚线白框)
-    mot = getattr(obj.track, "motion", None)
-    if mot is not None and mot.get("fut"):
-        fh_ = frame.shape[0]
-        fw_ = frame.shape[1]
-        try:
-            fx, fy, fw, fh = [int(round(v)) for v in mot["fut"]]
-            fx = max(0, min(fx, fw_ - 1)); fy = max(0, min(fy, fh_ - 1))
-            fw = max(4, min(fw, fw_ - fx)); fh = max(4, min(fh, fh_ - fy))
-            step = 8
-            for sx in range(fx, fx + fw - 1, step * 2):
-                cv2.line(frame, (int(sx), int(fy)), (int(min(sx + step, fx + fw)), int(fy)), (255, 255, 255), 1)
-                cv2.line(frame, (int(sx), int(fy + fh)), (int(min(sx + step, fx + fw)), int(fy + fh)), (255, 255, 255), 1)
-            for sy in range(fy, fy + fh - 1, step * 2):
-                cv2.line(frame, (int(fx), int(sy)), (int(fx), int(min(sy + step, fy + fh))), (255, 255, 255), 1)
-                cv2.line(frame, (int(fx + fw), int(sy)), (int(fx + fw), int(min(sy + step, fy + fh))), (255, 255, 255), 1)
-        except Exception as exc:
-            try:
-                import sys as _sys
-                _sys.stderr.write("FUTBOX_ERR fut=" + repr(mot.get("fut")) + "\n")
-                import traceback
-                traceback.print_exc()
-            except Exception:
-                pass
 
 
 def draw_zone_guide(frame, W, H):

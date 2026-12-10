@@ -599,6 +599,7 @@
   var video = document.getElementById("v");
   var reportName = String(meta.dst || "").split("/").pop() || "";
   var reportActive = true, CUR = DUR, objectUrl = null;
+  var jobSeq = 0;
 
   function levelOf(r) { return r >= TH.DANGER ? "DANGER" : r >= TH.CAUTION ? "CAUTION" : r >= TH.ATTENTION ? "ATTENTION" : "LOW"; }
   function riskAt(t) {
@@ -658,15 +659,14 @@
     if (!f) return;
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(f);
+    clearReport();          // 换视频先清空旧曲线/事件，避免残留上一段视频的点
     reportActive = (f.name === reportName);
     document.getElementById("hdrMeta").textContent = "导入视频: " + f.name + " · " +
-      (f.size / 1048576).toFixed(1) + " MB" + (reportActive ? " · 匹配内置风险报告" : " · 无风险报告");
-    document.getElementById("vneed").textContent = reportActive ? "" :
-      "当前视频无对应风险报告，风险-时间曲线不可用。可导入 kitti_annotated.mp4，或用 main.py 生成该视频的 _annotated_report.json。";
+      (f.size / 1048576).toFixed(1) + " MB · 分析中…";
+    document.getElementById("vneed").textContent = "正在上传到本地分析服务，完成后自动换成带目标框的标注视频与风险曲线。";
     video.src = objectUrl; video.load();
     video.addEventListener("loadedmetadata", function () {
       CUR = video.duration || DUR;
-      if (!reportActive) { document.getElementById("evlist").innerHTML = ""; document.getElementById("events-info").textContent = "无风险报告数据。"; }
       redraw();
     }, { once: true });
     video.play().catch(function () {});
@@ -751,8 +751,11 @@
   }
   function drawRiskLine() {
     if (tl.length < 1) return;
-    for (var j = 0; j < tl.length - 1; j++) {
-      var a = tl[j], b = tl[j + 1];
+    var tmax = CUR || (tl[tl.length - 1].t + 1e-6);
+    var pts = tl.filter(function (p) { return p.t <= tmax + 1e-6; });
+    if (!pts.length) return;
+    for (var j = 0; j < pts.length - 1; j++) {
+      var a = pts[j], b = pts[j + 1];
       var lvl = levelOf(Math.max(a.risk, b.risk));
       ctx.strokeStyle = COL[lvl]; ctx.lineWidth = 3;
       ctx.beginPath();
@@ -762,15 +765,17 @@
     }
     ctx.strokeStyle = "#e8ecf3"; ctx.lineWidth = 1;
     ctx.beginPath();
-    tl.forEach(function (p, i) { i ? ctx.lineTo(xOf(p.t), yOf(p.risk)) : ctx.moveTo(xOf(p.t), yOf(p.risk)); });
+    pts.forEach(function (p, i) { i ? ctx.lineTo(xOf(p.t), yOf(p.risk)) : ctx.moveTo(xOf(p.t), yOf(p.risk)); });
     ctx.stroke();
-    tl.forEach(function (p) {
+    pts.forEach(function (p) {
       ctx.fillStyle = COL[levelOf(p.risk)];
       ctx.beginPath(); ctx.arc(xOf(p.t), yOf(p.risk), 2.4, 0, 6.2832); ctx.fill();
     });
   }
   function drawEvents() {
+    var tmax = CUR || Infinity;
     ev.forEach(function (e) {
+      if (e.t > tmax + 1e-6) return;
       var x = xOf(e.t), y = yOf(e.risk);
       ctx.strokeStyle = COL[e.level] + "88"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(x, MT); ctx.lineTo(x, H - MB); ctx.stroke();
@@ -806,7 +811,12 @@
     ctx.clearRect(0, 0, W, H);
     drawBands(); drawAxes();
     if (reportActive) {
-      drawEvents(); drawRiskLine();
+      drawEvents();
+      if (tl.length >= 2) { drawRiskLine(); }
+      else {
+        ctx.fillStyle = "#6c7382"; ctx.textAlign = "center"; ctx.font = "13px 'Microsoft YaHei UI',sans-serif";
+        ctx.fillText(tl.length ? "视频过短：采样点不足 2 个，暂不绘制风险曲线" : "本次分析没有时间线数据", ML + plotW / 2, MT + plotH / 2);
+      }
       if (video && isFinite(video.currentTime) && video.duration) {
         cursorX = Math.min(Math.max(video.currentTime, 0), CUR || video.duration);
         drawCursor();
@@ -824,6 +834,17 @@
     var ll = document.getElementById("ll");
     ll.textContent = reportActive ? levelOf(riskAt(t)) : "--";
     ll.className = reportActive ? ("lvl " + levelOf(riskAt(t))) : "lvl LOW";
+  }
+  function clearReport() {
+    R = null; tl = []; ev = []; reportActive = false; cursorX = null; lastT = -1;
+    chips.innerHTML = "";
+    el.innerHTML = "";
+    document.getElementById("events-info").textContent = "正在分析新视频…";
+    document.getElementById("lt").textContent = "--";
+    document.getElementById("lr").textContent = "--";
+    document.getElementById("ll").textContent = "--";
+    document.getElementById("ll").className = "lvl LOW";
+    redraw();
   }
   window.addEventListener("resize", function () { resize(); redraw(); });
 
@@ -880,18 +901,21 @@
   }
   function startAnalyze(file) {
     if (!file) return;
+    var my = ++jobSeq;
     document.getElementById("analyzeBtn").hidden = false;
     setProg("上传视频 " + (file.size / 1048576).toFixed(1) + " MB …", 0.02);
     fetch("/api/analyze", { method: "POST", headers: { "X-Filename": encodeURIComponent(file.name) }, body: file })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (j) { if (j.error) throw new Error(j.error); pollJob(j.id); })
+      .then(function (j) { if (j.error) throw new Error(j.error); pollJob(j.id, my); })
       .catch(function (err) {
         setProg("未连接本地分析服务（" + err.message + "）：请在本目录运行 python web_server.py，" +
           "然后访问 http://127.0.0.1:8010/ 再导入视频。现在只能回放原始画面。", 0);
       });
   }
-  function pollJob(id) {
+  function pollJob(id, my) {
+    if (my !== jobSeq) return;
     fetch("/api/status/" + id).then(function (r) { return r.json(); }).then(function (s) {
+      if (my !== jobSeq) return;
       if (s.state === "done") {
         setProg("分析完成：已生成带目标框与风险标注的视频", 1);
         applyReport(s.report, s.video);
@@ -901,15 +925,16 @@
       } else {
         var pct = Math.round((s.progress || 0) * 100);
         setProg("正在逐帧检测 / 跟踪 / 评分 " + pct + "%  (" + (s.done || 0) + "/" + (s.total || 0) + " 帧)", s.progress || 0);
-        setTimeout(function () { pollJob(id); }, 700);
+        setTimeout(function () { pollJob(id, my); }, 700);
       }
-    }).catch(function () { setTimeout(function () { pollJob(id); }, 1500); });
+    }).catch(function () { setTimeout(function () { pollJob(id, my); }, 1500); });
   }
   function applyReport(rep, vurl) {
     R = rep; tl = rep.timeline || []; ev = rep.events || []; meta = rep.meta || {};
     DUR = meta.duration || DUR;
     CUR = DUR;
     reportActive = true;
+    cursorX = null; lastT = -1;
     reportName = "服务器分析结果";
     document.getElementById("hdrMeta").textContent =
       "服务器分析: " + String(meta.src || "").split("/").pop() + " · " + (meta.width || 0) + "x" + (meta.height || 0) +
