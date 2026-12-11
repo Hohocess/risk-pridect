@@ -15,3 +15,9 @@ samples/web_out/
 archive/
 tools/
 model/
+_dev_tools/
+report/
+session-diary/
+对话总结/
+*.zip
+py_deps/dulwich-*
